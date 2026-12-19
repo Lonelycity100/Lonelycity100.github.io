@@ -111,9 +111,9 @@
   .feature-sub{margin-top:5px;font-size:11px;line-height:1.65;color:var(--muted);}
   .quote-card{background:linear-gradient(135deg,#fff 0%,#f3f8ff 100%);}
   .reminder-card{background:linear-gradient(135deg,#fff 0%,#fff8ed 100%);}
-  /* 放假前强制隐藏开学提醒，避免被其他卡片样式覆盖 hidden 属性 */
-  .reminder-card[hidden]{display:none !important;}
   .reminder-card .feature-badge{color:#a65b12;background:#fff0d9;}
+  .spring-card{background:linear-gradient(135deg,#fff 0%,#fff5f2 100%);}
+  .spring-card .feature-badge{color:#b42318;background:#ffe9e5;}
   .progress-wrap{position:relative;z-index:2;margin-top:20px;max-width:540px;}
   .progress-head{
     display:flex;justify-content:space-between;align-items:center;
@@ -371,7 +371,7 @@
         <div class="feature-main" id="dailyQuote">愿你今天也有小小的进步。</div>
         <div class="feature-sub">把今天过好，期待就会一步步靠近。</div>
       </article>
-      <article class="feature-card reminder-card" id="schoolReminderCard" hidden style="display:none">
+      <article class="feature-card reminder-card" id="schoolReminderCard" hidden>
         <div class="feature-head">
           <div class="feature-title"><span class="feature-emoji" aria-hidden="true">🎒</span>开学提醒</div>
           <span class="feature-badge" id="reminderBadge">提醒已开启</span>
@@ -379,13 +379,21 @@
         <div class="feature-main" id="reminderTitle">正在计算开学日期…</div>
         <div class="feature-sub" id="reminderText">提醒会根据日期自动更新。</div>
       </article>
+      <article class="feature-card spring-card" id="springCountdownCard" hidden>
+        <div class="feature-head">
+          <div class="feature-title"><span class="feature-emoji" aria-hidden="true">🧧</span>春节倒计时</div>
+          <span class="feature-badge" id="springBadge">春节将至</span>
+        </div>
+        <div class="feature-main" id="springCountdownTitle">正在计算春节日期…</div>
+        <div class="feature-sub" id="springCountdownText">2027年2月6日 · 农历正月初一</div>
+      </article>
     </div>
   </section>
 
   <!-- 节日安排提示 -->
   <div class="notice">
     <div class="notice-item">
-      <span class="dot holiday"></span><b>节日安排</b>：元旦假期 1.1—1.3；春节假期 2.5（除夕）—2.13（正月初八）。
+      <span class="dot holiday"></span><b>节日安排</b>：社会实践 12.21—12.24（按休息日计入）；元旦假期 1.1—1.3；春节假期 2.5（除夕）—2.13（正月初八）。
     </div>
   </div>
 
@@ -404,7 +412,7 @@
     <div class="section-head">
       <div>
         <h2>放假前 · 倒计时</h2>
-        <p>日历展示：2026.12.1 — 2027.1.15 · 上学日统计从8.31开学起，共90个上学日</p>
+        <p>日历展示：2026.12.1 — 2027.1.15 · 12.21—12.24社会实践按休息日计入</p>
       </div>
       <div class="section-tip">按周一至周五统计并扣除已公布假期；手机端可左右滑动</div>
     </div>
@@ -430,7 +438,7 @@
   <footer class="footer">
     <p><b>寒假：</b>2027年1月16日（周六）—2月28日（周日） · <b>开学：</b>2027年3月1日（周一）</p>
     <p><b>依据：</b>包头市2026—2027学年校历（义务教育阶段）；节日日期按页面所列安排展示。</p>
-    <p>注：寒假按 1.16—2.28 首尾均计入共 44 天（市教育局按起止间隔公布为「6周1天」）。本学期上学日按 2026.8.31—2027.1.15 的周一至周五统计，扣除中秋、国庆、八年级秋假及元旦假期；周末不计为学生上学日，具体以学校实际教学安排为准。</p>
+    <p>注：寒假按 1.16—2.28 首尾均计入共 44 天（市教育局按起止间隔公布为「6周1天」）。本学期上学日按 2026.8.31—2027.1.15 的周一至周五统计，扣除中秋、国庆、八年级秋假、12月21日至24日社会实践及元旦假期；社会实践按休息日计入，周末不计为学生上学日，具体以学校实际教学安排为准。</p>
   </footer>
 </div>
 
@@ -441,6 +449,7 @@
   const VAC_START  = new Date(2027, 0, 16);  // 2027-01-16
   const VAC_END    = new Date(2027, 1, 28);  // 2027-02-28
   const SCHOOL     = new Date(2027, 2, 1);   // 2027-03-01
+  const SPRING_FESTIVAL = new Date(2027, 1, 6); // 2027-02-06 农历正月初一
   const COUNT_START = new Date(2026, 11, 1); // 2026-12-01 日历展示起点
 
   const pad = n => String(n).padStart(2, '0');
@@ -494,6 +503,7 @@
   addSpecial(new Date(2026, 8, 25), new Date(2026, 8, 27), 'midautumn'); // 2026中秋
   addSpecial(new Date(2026, 9, 1), new Date(2026, 9, 7), 'national'); // 2026国庆
   addSpecial(new Date(2026, 10, 30), new Date(2026, 11, 2), 'autumn'); // 包头市八年级秋假
+  addSpecial(new Date(2026, 11, 21), new Date(2026, 11, 24), 'social'); // 社会实践，按休息日计入
   addSpecial(new Date(2027, 0, 1), new Date(2027, 0, 3), 'newyear'); // 2027元旦
   addSpecial(new Date(2027, 1, 5), new Date(2027, 1, 13), 'spring'); // 春节
 
@@ -528,7 +538,7 @@
     }
     const specialTags = {
       newyear: '元旦', spring: '春节', midautumn: '中秋',
-      national: '国庆', autumn: '秋假'
+      national: '国庆', autumn: '秋假', social: '社会实践'
     };
     if (special[k]) return { cls: 'holiday', tag: specialTags[special[k]] || '假期' };
     const dow = d.getDay();
@@ -641,6 +651,7 @@
         : specialType === 'midautumn' ? '中秋假期'
         : specialType === 'national' ? '国庆假期'
         : specialType === 'autumn' ? '秋假'
+        : specialType === 'social' ? '社会实践休息日'
         : (day === 0 || day === 6) ? '周末' : '上学日';
       remainingLabel.textContent = '距离寒假 · 还剩';
       remainingNote.textContent = '上学日，不含周末和假期';
@@ -674,12 +685,10 @@
     // 放假前不显示开学提醒；从寒假第一天起再显示。
     if (today < VAC_START) {
       card.hidden = true;
-      card.style.display = 'none';
       grid.classList.add('single-card');
       return;
     }
     card.hidden = false;
-    card.style.display = '';
     grid.classList.remove('single-card');
 
     const title = document.getElementById('reminderTitle');
@@ -711,6 +720,36 @@
       badge.textContent = '新学期';
       title.textContent = '新学期已经开始';
       text.textContent = '一步一个脚印，继续加油！';
+    }
+  }
+
+  function updateSpringCountdown(today) {
+    const card = document.getElementById('springCountdownCard');
+    if (today < VAC_START || today > VAC_END) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    const badge = document.getElementById('springBadge');
+    const title = document.getElementById('springCountdownTitle');
+    const text = document.getElementById('springCountdownText');
+    const days = Math.round((SPRING_FESTIVAL - today) / MS);
+    if (days > 1) {
+      badge.textContent = '春节将至';
+      title.textContent = `距离春节还有${days}天`;
+      text.textContent = '2027年2月6日 · 农历正月初一';
+    } else if (days === 1) {
+      badge.textContent = '明天过年';
+      title.textContent = '明天就是春节啦！';
+      text.textContent = '提前祝你新春快乐，万事顺意。';
+    } else if (days === 0) {
+      badge.textContent = '大年初一';
+      title.textContent = '春节快乐！';
+      text.textContent = '新的一年，愿你平安健康、学习进步。';
+    } else {
+      badge.textContent = '新春快乐';
+      title.textContent = `春节已经过了${Math.abs(days)}天`;
+      text.textContent = '愿新的一年有新的收获。';
     }
   }
 
@@ -770,6 +809,7 @@
     updateTodayInfo(today);
     updateDailyQuote(today);
     updateSchoolReminder(today);
+    updateSpringCountdown(today);
   }
 
   renderAll();
