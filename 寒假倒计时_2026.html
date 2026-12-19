@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初二 · 2027 寒假倒计时</title>
+<style>
+  :root{
+    --navy:#0b1f4b;
+    --blue:#1d4ed8;
+    --blue-2:#3b82f6;
+    --ice:#eaf3ff;
+    --line:#dbe7f5;
+    --ink:#172033;
+    --muted:#6b7a90;
+    --soft:#8a9ab0;
+    --holiday:#c2410c;
+    --holiday-bg:#fff1f0;
+    --weekend:#f1f5fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 0%,rgba(56,189,248,.10),transparent 32%),
+      radial-gradient(circle at 88% 8%,rgba(29,78,216,.08),transparent 30%),
+      #f4f8ff;
+    min-height:100vh;
+  }
+  .page{max-width:1180px;margin:0 auto;padding:28px 20px 40px;}
+
+  /* ============ 顶部倒计时 ============ */
+  .hero{
+    position:relative;overflow:hidden;border-radius:28px;
+    padding:30px 36px 26px;
+    background:
+      radial-gradient(circle at 88% 8%,rgba(56,189,248,.30),transparent 34%),
+      radial-gradient(circle at 6% 100%,rgba(59,130,246,.22),transparent 36%),
+      linear-gradient(135deg,#071633 0%,#0b2a63 52%,#1d4ed8 100%);
+    color:#fff;
+    box-shadow:0 22px 54px rgba(13,42,99,.28);
+  }
+  .hero::before{
+    content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;
+    border:1px solid rgba(255,255,255,.12);border-radius:50%;
+  }
+  .hero::after{
+    content:"";position:absolute;right:60px;bottom:-90px;width:260px;height:260px;
+    border:1px solid rgba(255,255,255,.08);border-radius:50%;
+  }
+  .hero-top{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    position:relative;z-index:2;flex-wrap:wrap;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+    border-radius:99px;padding:6px 12px;font-size:11px;color:#dbe9ff;
+    letter-spacing:.04em;
+  }
+  .hero h1{
+    position:relative;z-index:2;
+    font-size:40px;line-height:1.15;font-weight:800;letter-spacing:.01em;
+    margin-top:20px;
+  }
+  .hero .sub{
+    position:relative;z-index:2;
+    margin-top:8px;font-size:13px;color:#b9cdf3;letter-spacing:.04em;
+  }
+  .countdown{position:relative;z-index:2;margin-top:26px;}
+  .cd-label{font-size:13px;color:#b9cdf3;letter-spacing:.10em;}
+  .cd-number{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
+  .cd-number #cdNum{
+    font-size:82px;line-height:.98;font-weight:800;letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 6px 30px rgba(56,189,248,.24);
+  }
+  .cd-unit{font-size:20px;color:#c7dcff;font-weight:600;}
+  .cd-note{margin-top:8px;font-size:12.5px;color:#cfe0ff;letter-spacing:.02em;}
+
+  /* ============ 今日信息 / 每日寄语 / 开学提醒 ============ */
+  .daily-panel{margin-top:18px;display:grid;gap:12px;}
+  .today-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;background:#fff;
+    border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(15,23,42,.035);}
+  .today-main{display:flex;align-items:center;gap:14px;min-width:0;flex:1;}
+  .today-copy{min-width:0;}
+  .school-remaining{flex:none;min-width:176px;padding:10px 16px;border:1px solid #fed7aa;
+    border-radius:14px;background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%);text-align:center;}
+  .remaining-label{font-size:11px;font-weight:800;color:#9a3412;letter-spacing:.05em;}
+  .remaining-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin-top:1px;color:#c2410c;}
+  .remaining-count strong{font-size:42px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;}
+  .remaining-count span{font-size:13px;font-weight:800;}
+  .remaining-note{margin-top:4px;font-size:10px;color:#9a3412;}
+  .today-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;
+    background:#eaf2ff;color:var(--blue);font-size:21px;}
+  .today-eyebrow{font-size:10px;font-weight:800;letter-spacing:.10em;color:#8190a6;}
+  .today-title{margin-top:3px;font-size:16px;font-weight:800;color:var(--navy);}
+  .today-desc{margin-top:4px;font-size:12px;line-height:1.6;color:var(--muted);}
+  .feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .feature-grid.single-card{grid-template-columns:1fr;}
+  .feature-card{min-height:142px;padding:17px 18px;background:#fff;border:1px solid var(--line);
+    border-radius:16px;box-shadow:0 6px 20px rgba(15,23,42,.035);}
+  .feature-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .feature-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--navy);}
+  .feature-emoji{font-size:18px;}
+  .feature-badge{font-size:10px;font-weight:700;color:#3467c8;background:#edf4ff;
+    border-radius:99px;padding:4px 8px;white-space:nowrap;}
+  .feature-main{margin-top:13px;font-size:14px;line-height:1.7;font-weight:700;color:#243653;}
+  .feature-sub{margin-top:5px;font-size:11px;line-height:1.65;color:var(--muted);}
+  .quote-card{background:linear-gradient(135deg,#fff 0%,#f3f8ff 100%);}
+  .reminder-card{background:linear-gradient(135deg,#fff 0%,#fff8ed 100%);}
+  /* 放假前强制隐藏开学提醒，避免被其他卡片样式覆盖 hidden 属性 */
+  .reminder-card[hidden]{display:none !important;}
+  .reminder-card .feature-badge{color:#a65b12;background:#fff0d9;}
+  .progress-wrap{position:relative;z-index:2;margin-top:20px;max-width:540px;}
+  .progress-head{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:10.5px;color:#b9cdf3;letter-spacing:.06em;margin-bottom:6px;
+  }
+  .progress{
+    height:8px;border-radius:99px;background:rgba(255,255,255,.14);
+    overflow:hidden;
+  }
+  .progress-bar{
+    height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#38bdf8,#a5f3fc);
+    transition:width .7s ease;
+  }
+  .hero-stats{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:repeat(3,1fr);
+    margin-top:24px;padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.16);
+  }
+  .hero-stats > div{
+    text-align:center;border-right:1px solid rgba(255,255,255,.13);
+  }
+  .hero-stats > div:last-child{border-right:none;}
+  .hero-stats b{
+    display:block;font-size:24px;line-height:1.2;font-weight:800;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-stats span{display:block;margin-top:3px;font-size:11px;color:#b9cdf3;letter-spacing:.04em;}
+
+  /* ============ 提示与图例 ============ */
+  .notice{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;}
+  .notice-item{
+    flex:1;min-width:280px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:13px 16px;font-size:12px;color:#5b6b82;line-height:1.7;
+    box-shadow:0 4px 16px rgba(15,23,42,.03);
+  }
+  .notice-item b{color:var(--ink);}
+  .notice-item .dot{vertical-align:-1px;margin-right:5px;}
+
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+    margin-top:16px;font-size:11.5px;color:var(--muted);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{
+    width:12px;height:12px;border-radius:4px;display:inline-block;flex:none;
+  }
+  .dot.work{background:#fff;border:1px solid #cbd5e1;}
+  .dot.weekend{background:var(--weekend);border:1px solid #d5deea;}
+  .dot.vacation{background:#dbeafe;border:1px solid #bfdbfe;}
+  .dot.holiday{background:#ffe4e0;border:1px solid #fecaca;}
+  .dot.today{background:#e8efff;border:2px solid var(--blue);}
+
+  /* ============ 区块 ============ */
+  .section{margin-top:30px;}
+  .section-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:16px;margin-bottom:10px;
+  }
+  .section-head h2{
+    font-size:21px;font-weight:800;color:var(--navy);letter-spacing:.02em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-head h2::before{
+    content:"";width:5px;height:20px;border-radius:3px;background:var(--blue);
+    display:inline-block;
+  }
+  .section-head p{margin-top:4px;font-size:11.5px;color:var(--muted);}
+  .section-tip{
+    font-size:10.5px;color:#7d8ea6;background:#f5f9ff;
+    border:1px solid var(--line);border-radius:99px;padding:5px 11px;
+    white-space:nowrap;
+  }
+
+  /* ============ 周历 ============ */
+  .calendar-scroll{
+    overflow-x:auto;border-radius:16px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .calendar{
+    min-width:800px;background:#fff;
+    border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:0 10px 28px rgba(15,23,42,.045);
+  }
+  .cal-head,.week-row{
+    display:grid;grid-template-columns:92px repeat(7,minmax(0,1fr));
+  }
+  .cal-head{
+    background:#f7faff;border-bottom:1px solid var(--line);
+  }
+  .cal-head div{
+    padding:11px 8px;text-align:center;
+    font-size:10.5px;font-weight:700;color:#8190a6;letter-spacing:.08em;
+  }
+  .cal-head div:first-child{
+    text-align:left;padding-left:14px;
+  }
+  .week-row{border-bottom:1px solid #eef3fa;}
+  .week-row:last-child{border-bottom:none;}
+  .week-label{
+    display:flex;align-items:center;
+    padding:10px 8px 10px 14px;
+    font-size:9.5px;font-weight:600;color:#93a1b5;
+    background:#fbfdff;border-right:1px solid #eef3fa;
+    line-height:1.5;white-space:nowrap;
+  }
+  .day{
+    position:relative;min-height:78px;
+    padding:8px 8px 7px;
+    border-right:1px solid #eef3fa;
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:#fff;
+  }
+  .day:last-child{border-right:none;}
+  .day.empty{background:#fbfdff;}
+  .day.weekend{background:var(--weekend);}
+  .day.vacation{background:#eef6ff;}
+  .day.holiday{background:var(--holiday-bg);}
+  .day.past{opacity:.42;}
+  .day.today{
+    background:#eaf2ff;
+    box-shadow:inset 0 0 0 2px var(--blue);
+    z-index:1;
+  }
+  .day-top{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+  }
+  .date{
+    font-size:12px;font-weight:800;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  }
+  .tag{
+    font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:99px;
+    background:#eef4ff;color:#3b6fd4;white-space:nowrap;
+  }
+  .weekend .tag{background:#e6edf6;color:#64748b;}
+  .vacation .tag{background:#dbeafe;color:#1d4ed8;}
+  .holiday .tag{background:#ffe0dc;color:var(--holiday);}
+  .cd{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    margin-top:6px;font-size:9.5px;font-weight:600;color:#64748b;
+    line-height:1.35;
+  }
+  .day.urgent .cd{color:#e11d48;}
+  .today-badge{
+    flex:none;font-size:7.5px;font-weight:800;color:#fff;
+    background:var(--blue);border-radius:99px;padding:2px 5px;
+    letter-spacing:.02em;
+  }
+
+  /* ============ 底部 ============ */
+  .footer{
+    margin-top:30px;padding:18px 0 6px;
+    border-top:1px solid var(--line);
+    font-size:10.5px;color:var(--soft);line-height:1.9;
+  }
+  .footer b{color:#6b7a90;}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:760px){
+    .page{padding:16px 12px 28px;}
+    .hero{padding:24px 20px 22px;border-radius:20px;}
+    .hero h1{font-size:30px;margin-top:16px;}
+    .hero .sub{font-size:11.5px;}
+    .cd-number #cdNum{font-size:58px;}
+    .cd-unit{font-size:16px;}
+    .cd-note{font-size:11px;}
+    .hero-stats b{font-size:19px;}
+    .hero-stats span{font-size:10px;}
+    .notice{flex-direction:column;}
+    .notice-item{min-width:0;}
+    .feature-grid{grid-template-columns:1fr;}
+    .today-card{align-items:stretch;flex-direction:column;padding:14px;}
+    .today-main{align-items:flex-start;}
+    .school-remaining{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;padding:9px 12px;text-align:left;}
+    .remaining-count{margin-top:0;}
+    .remaining-count strong{font-size:34px;}
+    .remaining-note{margin-top:0;text-align:right;}
+    .feature-card{min-height:0;}
+    .section-head{flex-direction:column;align-items:flex-start;gap:8px;}
+    .section-tip{align-self:flex-start;}
+    .calendar{min-width:720px;}
+    .cal-head,.week-row{grid-template-columns:62px repeat(7,minmax(0,1fr));}
+    .cal-head div{font-size:9px;padding:9px 4px;}
+    .cal-head div:first-child{padding-left:8px;}
+    .week-label{font-size:8.5px;padding:8px 4px 8px 8px;}
+    .day{min-height:70px;padding:6px 5px;}
+    .date{font-size:10.5px;}
+    .tag{font-size:7.5px;padding:1px 4px;}
+    .cd{font-size:8.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 顶部倒计时 -->
+  <header class="hero">
+    <div class="hero-top">
+      <span class="badge">包头市 · 初二年级</span>
+      <span class="badge">2026—2027 学年 · 义务教育八年级</span>
+    </div>
+    <h1>2027 寒假倒计时</h1>
+    <p class="sub">寒假 2027.1.16 — 2.28 · 3.1 正式开学</p>
+
+    <div class="countdown">
+      <div class="cd-label" id="cdLabel">距离放寒假还有</div>
+      <div class="cd-number">
+        <span id="cdNum">--</span>
+        <span class="cd-unit" id="cdUnit">天</span>
+      </div>
+      <div class="cd-note" id="cdNote">正在计算…</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span id="progressLabel">本学期上学日进度</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="hero-stats">
+      <div><b>1.16</b><span>寒假开始</span></div>
+      <div><b>44</b><span>寒假天数</span></div>
+      <div><b>3.1</b><span>正式开学</span></div>
+    </div>
+  </header>
+
+  <!-- 今日状态、每日一句与开学提醒 -->
+  <section class="daily-panel" aria-label="每日信息">
+    <div class="today-card">
+      <div class="today-main">
+        <div class="today-icon" aria-hidden="true">☀</div>
+        <div class="today-copy">
+          <div class="today-eyebrow">TODAY · 今日状态</div>
+          <div class="today-title" id="todayTitle">正在读取今天的日期…</div>
+          <div class="today-desc" id="todayDesc">正在计算今日安排…</div>
+        </div>
+      </div>
+      <div class="school-remaining" aria-live="polite">
+        <div class="remaining-label" id="remainingLabel">距离寒假 · 还剩</div>
+        <div class="remaining-count"><strong id="remainingSchoolDays">--</strong><span>个上学日</span></div>
+        <div class="remaining-note" id="remainingNote">坚持一下，寒假就到啦</div>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card quote-card">
+        <div class="feature-head">
+          <div class="feature-title"><span class="feature-emoji" aria-hidden="true">✨</span>每日一句</div>
+          <span class="feature-badge">每天更新</span>
+        </div>
+        <div class="feature-main" id="dailyQuote">愿你今天也有小小的进步。</div>
+        <div class="feature-sub">把今天过好，期待就会一步步靠近。</div>
+      </article>
+      <article class="feature-card reminder-card" id="schoolReminderCard" hidden style="display:none">
+        <div class="feature-head">
+          <div class="feature-title"><span class="feature-emoji" aria-hidden="true">🎒</span>开学提醒</div>
+          <span class="feature-badge" id="reminderBadge">提醒已开启</span>
+        </div>
+        <div class="feature-main" id="reminderTitle">正在计算开学日期…</div>
+        <div class="feature-sub" id="reminderText">提醒会根据日期自动更新。</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 节日安排提示 -->
+  <div class="notice">
+    <div class="notice-item">
+      <span class="dot holiday"></span><b>节日安排</b>：元旦假期 1.1—1.3；春节假期 2.5（除夕）—2.13（正月初八）。
+    </div>
+  </div>
+
+  <!-- 图例 -->
+  <div class="legend">
+    <span><i class="dot work"></i>上学日</span>
+    <span><i class="dot weekend"></i>周末</span>
+    <span><i class="dot vacation"></i>寒假</span>
+    <span><i class="dot holiday"></i>节日</span>
+    <span><i class="dot today"></i>今天</span>
+    <span style="color:#a3b1c4;">已过去的日子会变淡</span>
+  </div>
+
+  <!-- 放假前 -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>放假前 · 倒计时</h2>
+        <p>日历展示：2026.12.1 — 2027.1.15 · 上学日统计从8.31开学起，共90个上学日</p>
+      </div>
+      <div class="section-tip">按周一至周五统计并扣除已公布假期；手机端可左右滑动</div>
+    </div>
+    <div class="calendar-scroll">
+      <div class="calendar" id="calBefore"></div>
+    </div>
+  </section>
+
+  <!-- 寒假中 -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>寒假中 · 每日倒计时</h2>
+        <p>2027.1.16 — 2.28 · 共 44 天</p>
+      </div>
+      <div class="section-tip">数字为「第 N 天 / 距开学天数」；手机端可左右滑动</div>
+    </div>
+    <div class="calendar-scroll">
+      <div class="calendar" id="calDuring"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p><b>寒假：</b>2027年1月16日（周六）—2月28日（周日） · <b>开学：</b>2027年3月1日（周一）</p>
+    <p><b>依据：</b>包头市2026—2027学年校历（义务教育阶段）；节日日期按页面所列安排展示。</p>
+    <p>注：寒假按 1.16—2.28 首尾均计入共 44 天（市教育局按起止间隔公布为「6周1天」）。本学期上学日按 2026.8.31—2027.1.15 的周一至周五统计，扣除中秋、国庆、八年级秋假及元旦假期；周末不计为学生上学日，具体以学校实际教学安排为准。</p>
+  </footer>
+</div>
+
+<script>
+  const MS = 86400000;
+  const TERM_START = new Date(2026, 7, 31);  // 2026-08-31 学期开始
+  const TERM_END   = new Date(2027, 0, 15);  // 2027-01-15 学期结束
+  const VAC_START  = new Date(2027, 0, 16);  // 2027-01-16
+  const VAC_END    = new Date(2027, 1, 28);  // 2027-02-28
+  const SCHOOL     = new Date(2027, 2, 1);   // 2027-03-01
+  const COUNT_START = new Date(2026, 11, 1); // 2026-12-01 日历展示起点
+
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fmtMD = d => `${d.getMonth() + 1}.${d.getDate()}`;
+  const fmtCN = d => {
+    const w = ['日','一','二','三','四','五','六'][d.getDay()];
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 星期${w}`;
+  };
+  const startOfWeek = d => {
+    const x = new Date(d);
+    const offset = (x.getDay() + 6) % 7; // 周一为一周第一天
+    x.setDate(x.getDate() - offset);
+    x.setHours(0,0,0,0);
+    return x;
+  };
+  const todayMidnight = () => {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  };
+
+  const DAILY_QUOTES = [
+    '慢慢来，认真走过的每一步都算数。',
+    '今天比昨天多一点努力，就是进步。',
+    '不必着急，属于你的精彩正在路上。',
+    '把小事做好，时间会给你答案。',
+    '自律不是束缚，而是给自己更多选择。',
+    '休息好、吃好、运动好，也是一种成长。',
+    '先完成，再完善；先行动，再进步。',
+    '每一次坚持，都会让未来的自己感谢现在。',
+    '心里有目标，脚下就有方向。',
+    '今天的努力，会成为明天的底气。',
+    '允许自己慢一点，但不要轻易停下来。',
+    '认真生活的人，总能发现值得期待的事。',
+    '把注意力放在能做好的事情上。',
+    '愿你保持好奇，也保持向前的勇气。'
+  ];
+
+  function getDailyQuote(date) {
+    const dayIndex = Math.floor((date - new Date(2026, 0, 1)) / MS);
+    return DAILY_QUOTES[((dayIndex % DAILY_QUOTES.length) + DAILY_QUOTES.length) % DAILY_QUOTES.length];
+  }
+
+  /* 已公布的假期：用于学期上学日统计及日历标签 */
+  const special = {};
+  function addSpecial(start, end, type) {
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      special[key(d)] = type;
+    }
+  }
+  addSpecial(new Date(2026, 8, 25), new Date(2026, 8, 27), 'midautumn'); // 2026中秋
+  addSpecial(new Date(2026, 9, 1), new Date(2026, 9, 7), 'national'); // 2026国庆
+  addSpecial(new Date(2026, 10, 30), new Date(2026, 11, 2), 'autumn'); // 包头市八年级秋假
+  addSpecial(new Date(2027, 0, 1), new Date(2027, 0, 3), 'newyear'); // 2027元旦
+  addSpecial(new Date(2027, 1, 5), new Date(2027, 1, 13), 'spring'); // 春节
+
+  function isSchoolDay(date) {
+    const weekday = date.getDay();
+    return weekday !== 0 && weekday !== 6 && !special[key(date)];
+  }
+
+  function countSchoolDaysThrough(date) {
+    if (date < TERM_START) return 0;
+    const lastDate = date < TERM_END ? date : TERM_END;
+    let count = 0;
+    for (let d = new Date(TERM_START); d <= lastDate; d.setDate(d.getDate() + 1)) {
+      if (isSchoolDay(d)) count++;
+    }
+    return count;
+  }
+
+  function countTotalSchoolDays() {
+    return countSchoolDaysThrough(TERM_END);
+  }
+
+  function countRemainingSchoolDays(date) {
+    return Math.max(0, countTotalSchoolDays() - countSchoolDaysThrough(date));
+  }
+
+  function typeOf(d, isVacation = false) {
+    const k = key(d);
+    if (isVacation) {
+      if (special[k] === 'spring') return { cls: 'holiday', tag: '春节' };
+      return { cls: 'vacation', tag: '寒假' };
+    }
+    const specialTags = {
+      newyear: '元旦', spring: '春节', midautumn: '中秋',
+      national: '国庆', autumn: '秋假'
+    };
+    if (special[k]) return { cls: 'holiday', tag: specialTags[special[k]] || '假期' };
+    const dow = d.getDay();
+    if (dow === 0 || dow === 6) return { cls: 'weekend', tag: '周末' };
+    return { cls: 'work', tag: '上学日' };
+  }
+
+  function countdownText(d) {
+    if (d < VAC_START) {
+      const days = Math.round((VAC_START - d) / MS);
+      return `距寒假 ${days}天`;
+    }
+    if (d <= VAC_END) {
+      const dayNum = Math.round((d - VAC_START) / MS) + 1;
+      const toSchool = Math.round((SCHOOL - d) / MS);
+      return `第${dayNum}天 · 距开学${toSchool}天`;
+    }
+    return '已开学';
+  }
+
+  function urgent(d) {
+    if (d < VAC_START) return Math.round((VAC_START - d) / MS) <= 7;
+    if (d <= VAC_END) return Math.round((SCHOOL - d) / MS) <= 7;
+    return false;
+  }
+
+  function renderCalendar(id, start, end, today) {
+    const box = document.getElementById(id);
+    const weekdays = ['周一','周二','周三','周四','周五','周六','周日'];
+    let html = `<div class="cal-head"><div>周次</div>${weekdays.map(w => `<div>${w}</div>`).join('')}</div>`;
+
+    let cursor = startOfWeek(start);
+    while (cursor <= end) {
+      const active = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(cursor);
+        d.setDate(d.getDate() + i);
+        if (d >= start && d <= end) active.push(d);
+      }
+
+      if (active.length) {
+        const label = active.length === 1
+          ? fmtMD(active[0])
+          : `${fmtMD(active[0])}—${fmtMD(active[active.length - 1])}`;
+        html += `<div class="week-row"><div class="week-label">${label}</div>`;
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(cursor);
+          d.setDate(d.getDate() + i);
+
+          if (d < start || d > end) {
+            html += `<div class="day empty"></div>`;
+            continue;
+          }
+
+          const t = typeOf(d, id === 'calDuring');
+          const isPast = d < today;
+          const isToday = key(d) === key(today);
+          const isUrgent = urgent(d);
+          const cls = [
+            'day', t.cls,
+            isPast ? 'past' : '',
+            isToday ? 'today' : '',
+            isUrgent ? 'urgent' : ''
+          ].filter(Boolean).join(' ');
+
+          html += `<div class="${cls}">
+            <div class="day-top">
+              <span class="date">${fmtMD(d)}</span>
+              <span class="tag">${t.tag}</span>
+            </div>
+            <div class="cd">
+              <span>${countdownText(d)}</span>
+              ${isToday ? '<span class="today-badge">今天</span>' : ''}
+            </div>
+          </div>`;
+        }
+        html += `</div>`;
+      }
+      cursor.setDate(cursor.getDate() + 7);
+    }
+    box.innerHTML = html;
+  }
+
+  function updateTodayInfo(today) {
+    const weekday = ['日','一','二','三','四','五','六'][today.getDay()];
+    const title = document.getElementById('todayTitle');
+    const desc = document.getElementById('todayDesc');
+    const remaining = countRemainingSchoolDays(today);
+    const completed = countSchoolDaysThrough(today);
+    const total = countTotalSchoolDays();
+    const remainingNumber = document.getElementById('remainingSchoolDays');
+    const remainingLabel = document.getElementById('remainingLabel');
+    const remainingNote = document.getElementById('remainingNote');
+
+    title.textContent = `今天 · 星期${weekday}`;
+    remainingNumber.textContent = remaining;
+
+    if (today < TERM_START) {
+      remainingLabel.textContent = '本学期即将开始 · 还有';
+      remainingNote.textContent = `共${total}个上学日`;
+      desc.textContent = `本学期将于8月31日开学 · 暑假即将结束`;
+    } else if (today <= TERM_END) {
+      const daysToVacation = Math.max(0, Math.round((VAC_START - today) / MS));
+      const specialType = special[key(today)];
+      const day = today.getDay();
+      const isTodaySchoolDay = isSchoolDay(today);
+      const status = specialType === 'newyear' ? '元旦假期'
+        : specialType === 'spring' ? '春节假期'
+        : specialType === 'midautumn' ? '中秋假期'
+        : specialType === 'national' ? '国庆假期'
+        : specialType === 'autumn' ? '秋假'
+        : (day === 0 || day === 6) ? '周末' : '上学日';
+      remainingLabel.textContent = '距离寒假 · 还剩';
+      remainingNote.textContent = '上学日，不含周末和假期';
+      const currentDayProgress = isTodaySchoolDay
+        ? `今天是寒假前第${completed}个上学日（共${total}个）`
+        : `本学期已完成${completed}/${total}个上学日`;
+      desc.textContent = `${currentDayProgress} · 今天是${status} · 距离寒假还有${daysToVacation}天`;
+    } else {
+      remainingLabel.textContent = '本学期上学日';
+      remainingNumber.textContent = '✓';
+      remainingNote.textContent = '已经全部完成';
+      if (today <= VAC_END) {
+        const vacationDay = Math.round((today - VAC_START) / MS) + 1;
+        const daysToSchool = Math.round((SCHOOL - today) / MS);
+        desc.textContent = `寒假第${vacationDay}天 · 本学期${total}个上学日已完成 · 距离开学还有${daysToSchool}天`;
+      } else {
+        const termDay = Math.round((today - SCHOOL) / MS) + 1;
+        desc.textContent = `新学期第${termDay}天 · 上学日统计已完成`;
+      }
+    }
+  }
+
+  function updateDailyQuote(today) {
+    document.getElementById('dailyQuote').textContent = getDailyQuote(today);
+  }
+
+  function updateSchoolReminder(today) {
+    const card = document.getElementById('schoolReminderCard');
+    const grid = card.parentElement;
+
+    // 放假前不显示开学提醒；从寒假第一天起再显示。
+    if (today < VAC_START) {
+      card.hidden = true;
+      card.style.display = 'none';
+      grid.classList.add('single-card');
+      return;
+    }
+    card.hidden = false;
+    card.style.display = '';
+    grid.classList.remove('single-card');
+
+    const title = document.getElementById('reminderTitle');
+    const text = document.getElementById('reminderText');
+    const badge = document.getElementById('reminderBadge');
+    const daysToSchool = Math.round((SCHOOL - today) / MS);
+
+    if (daysToSchool > 7) {
+      badge.textContent = '提醒已开启';
+      title.textContent = `距离开学还有${daysToSchool}天`;
+      text.textContent = '按自己的节奏安排假期。开学前7天起，这里会显示具体准备提醒。';
+    } else if (daysToSchool > 3) {
+      badge.textContent = '开学前一周';
+      title.textContent = `还有${daysToSchool}天开学`;
+      text.textContent = '可以开始收尾寒假作业，逐步调整作息，为新学期做好准备。';
+    } else if (daysToSchool > 1) {
+      badge.textContent = '开学倒计时';
+      title.textContent = `还有${daysToSchool}天开学`;
+      text.textContent = '整理书包和文具，核对作业完成情况，慢慢切换到上学节奏。';
+    } else if (daysToSchool === 1) {
+      badge.textContent = '明天开学';
+      title.textContent = '明天就要开学啦！';
+      text.textContent = '检查作业、文具和校服，今晚早点休息，精神饱满地迎接新学期。';
+    } else if (daysToSchool === 0) {
+      badge.textContent = '开学日';
+      title.textContent = '今天开学啦！';
+      text.textContent = '带上好心情，开启新学期。愿你保持热爱，也收获新的进步。';
+    } else {
+      badge.textContent = '新学期';
+      title.textContent = '新学期已经开始';
+      text.textContent = '一步一个脚印，继续加油！';
+    }
+  }
+
+  function updateHero() {
+    const today = todayMidnight();
+    const toStart = Math.round((VAC_START - today) / MS);
+    const toSchool = Math.round((SCHOOL - today) / MS);
+    const vacDay = Math.round((today - VAC_START) / MS) + 1;
+
+    let num, label, unit, note, pLabel, progress;
+
+    if (today < VAC_START) {
+      num = toStart;
+      label = '距离放寒假还有';
+      unit = '天';
+      note = `今天是 ${fmtCN(today)} · 寒假 1月16日开始`;
+      pLabel = '本学期上学日进度';
+      const totalSchoolDays = countTotalSchoolDays();
+      const completedSchoolDays = countSchoolDaysThrough(today);
+      progress = totalSchoolDays ? completedSchoolDays / totalSchoolDays : 0;
+      note = `${note} · 已完成 ${completedSchoolDays}/${totalSchoolDays} 个上学日`;
+    } else if (today <= VAC_END) {
+      num = vacDay;
+      label = '寒假第';
+      unit = '天';
+      note = `距开学还有 ${toSchool} 天 · 今天是 ${fmtCN(today)}`;
+      pLabel = '寒假进度';
+      const totalDays = Math.round((VAC_END - VAC_START) / MS) + 1;
+      const elapsedDays = Math.round((today - VAC_START) / MS) + 1;
+      progress = elapsedDays / totalDays;
+    } else {
+      num = Math.round((today - SCHOOL) / MS) + 1;
+      label = '新学期第';
+      unit = '天';
+      note = '寒假已结束，继续加油！';
+      pLabel = '新学期';
+      progress = 1;
+    }
+
+    progress = Math.max(0, Math.min(1, progress));
+    const pct = Math.round(progress * 100);
+
+    document.getElementById('cdNum').textContent = num;
+    document.getElementById('cdLabel').textContent = label;
+    document.getElementById('cdUnit').textContent = unit;
+    document.getElementById('cdNote').textContent = note;
+    document.getElementById('progressLabel').textContent = pLabel;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  function renderAll() {
+    const today = todayMidnight();
+    renderCalendar('calBefore', COUNT_START, new Date(2027, 0, 15), today);
+    renderCalendar('calDuring', VAC_START, VAC_END, today);
+    updateHero();
+    updateTodayInfo(today);
+    updateDailyQuote(today);
+    updateSchoolReminder(today);
+  }
+
+  renderAll();
+
+  // 跨天自动刷新
+  let dayKey = key(todayMidnight());
+  setInterval(() => {
+    const nowKey = key(todayMidnight());
+    if (nowKey !== dayKey) {
+      dayKey = nowKey;
+      renderAll();
+    } else {
+      updateHero();
+    }
+  }, 60000);
+</script>
+</body>
+</html>
